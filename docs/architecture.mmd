@@ -1,0 +1,10 @@
+flowchart LR
+  R["Tadqiqotchi brauzeri"] -->|"HTTPS / forma"| UI["Statik web UI<br/>app/index.html + app.js"]
+  A["Mas’ul xodim brauzeri"] -->|"HTTPS / triage amallari"| UI
+  UI --> CORE["Biznes qoidalari<br/>app/core.mjs"]
+  CORE --> STORE["localStorage<br/>faqat lokal demo"]
+  CORE -->|"audience=reporter"| PUBLIC["Tadqiqotchiga javob"]
+  CORE -->|"audience=internal"| TEAM["Ichki izohlar"]
+  PUBLIC --> FILTER["Researcher ID bo‘yicha filtrlash"]
+  TEAM --> FILTER
+  FILTER -->|"faqat own report + reporter xabarlari"| R
