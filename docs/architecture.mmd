@@ -1,10 +1,11 @@
 flowchart LR
-  R["Tadqiqotchi brauzeri"] -->|"HTTPS / forma"| UI["Statik web UI<br/>app/index.html + app.js"]
-  A["Mas’ul xodim brauzeri"] -->|"HTTPS / triage amallari"| UI
-  UI --> CORE["Biznes qoidalari<br/>app/core.mjs"]
-  CORE --> STORE["localStorage<br/>faqat lokal demo"]
-  CORE -->|"audience=reporter"| PUBLIC["Tadqiqotchiga javob"]
-  CORE -->|"audience=internal"| TEAM["Ichki izohlar"]
-  PUBLIC --> FILTER["Researcher ID bo‘yicha filtrlash"]
-  TEAM --> FILTER
-  FILTER -->|"faqat own report + reporter xabarlari"| R
+  R["Tadqiqotchi"] --> UI["Vite + React / 3 ekran"]
+  S["Jamoa xodimi"] --> UI
+  UI --> AUTH["Supabase Auth"]
+  UI --> API["Supabase Data API + RLS"]
+  UI --> EDGE["Supabase Edge Function"]
+  EDGE --> RPC["p24_apply_workflow RPC"]
+  API --> PG[("Postgres: profiles / reports / messages")]
+  RPC --> PG
+  PG --> RT["Realtime hodisalari"]
+  RT --> UI

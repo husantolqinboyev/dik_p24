@@ -1,0 +1,5 @@
+flowchart LR
+  A["Push / PR"] --> B["Node 22 + npm ci"] --> C["Vitest: qabul / rad"] --> D["Vite production build"]
+  C -->|"test xato"| X["CI to‘xtaydi"]
+  D --> E["dist artefakti · 14 kun"] --> F["Manual Vercel deploy"] --> G["Production approval"] --> H["Vercel static UI"]
+  H --> S["Supabase Auth / Postgres / Edge Function"]

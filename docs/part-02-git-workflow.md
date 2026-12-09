@@ -1,36 +1,29 @@
-# 02 — P24 Git va GitHub ish oqimi
+# 02 — P24 Git va GitHub versiyalarni boshqarish
 
 **Talaba:** Tolqinboyev Xusan · **Guruh:** SWE_25-102A · **Repo:** `husantolqinboyev/dik_p24`
 
-## Repozitoriy
+## Repo va ish tarmog‘i
 
-Lokal repo `main` tarmog‘ida ochildi va `origin` quyidagi manzilga sozlandi:
-
-```text
-https://github.com/husantolqinboyev/dik_p24.git
-```
-
-README loyiha kodi, muammo, biznes qoidasi va ishga tushirish yo‘lini beradi. Arxitektura, ekranlar va qiyos [01-topshiriq hujjatida](part-01-architecture.md).
-
-## Tavsiya etilgan ish oqimi
+GitHub repo: `https://github.com/husantolqinboyev/dik_p24`. Avvalgi statik prototip PR #1 `main`ga birlashtirilgan. Yangi Supabase/React relizi alohida `feature/p24-supabase-react` branchida yuritiladi.
 
 ```powershell
 git checkout main
 git pull --ff-only origin main
-git checkout -b feature/p24-report-triage
-# implementatsiya va mazmunli commitlar
+git checkout -b feature/p24-supabase-react
 npm test
-git push -u origin feature/p24-report-triage
+npm run build
+git push -u origin feature/p24-supabase-react
 ```
 
-Pull Request tavsifida o‘zgarish, qabul/rad holatlari, `npm test` natijasi va demo ko‘rsatmasi yoziladi. CI o‘tganidan so‘ng PR `main`ga birlashtiriladi. PRni tekshirish havolasi repo compare sahifasi orqali: `https://github.com/husantolqinboyev/dik_p24/compare/main...feature/p24-report-triage`.
+## Mazmunli commitlar
 
-## Mazmunli commitlar namunasi
+1. `feat: scaffold Vite React and Liquid Glass screens`
+2. `feat: add Supabase schema, RLS and report workflow`
+3. `test: cover acceptance and rejection rules`
+4. `docs: update P24 architecture, CI and demo guide`
 
-1. `docs: add P24 brief and architecture`
-2. `feat: add report triage business rules`
-3. `feat: build responsive disclosure portal`
-4. `test: verify report privacy and status rules`
-5. `ci: test and package the demo`
+Har commit vazifani alohida ko‘rsatadi. PR ichida maqsad, test natijasi va demo ishga tushirish yo‘li yoziladi; CI o‘tgach `main`ga merge qilinadi. Joriy PR havolasi: `https://github.com/husantolqinboyev/dik_p24/compare/main...feature/p24-supabase-react`.
 
-Har bir commit mustaqil ko‘rib chiqiladigan o‘zgarishni ifodalaydi. Yakuniy topshirishda PR merge qilingach `main` branchdagi ikki avtomatik holatni `npm test` bilan qayta ishga tushiring. GitHub URL va PR raqami repoga pushdan so‘ng READMEga qo‘shiladi.
+## Sinov dalili
+
+`npm test` ichida qabul holati va rad etishda staff vakolati/sababiga oid ikkita test bor. Supabase RLS esa uch hisob bilan tekshirildi: xodim barcha namuna yozuvlarini ko‘rdi, researcher o‘z yozuvini ko‘rdi, ikkinchi researcher begona ma’lumotni olmadi; ichki izoh birinchi researcher uchun ham berkitildi. Yakuniy commitdan keyin testlar `main`da qayta ishga tushiriladi.
