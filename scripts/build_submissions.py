@@ -60,12 +60,12 @@ class ArchitectureGraphic(Flowable):
         c = self.canv
         if not self.ci:
             boxes = [
-                (0, 23, "Tadqiqotchi /\nmas’ul xodim", 33),
-                (42, 23, "Portal UI", 24),
-                (76, 23, "Biznes\nqoidalari", 26),
-                (112, 23, "localStorage\ndemo", 28),
-                (151, 32, "Ochiq javob", 22),
-                (151, 10, "Ichki izoh", 22),
+                (0, 23, "Tadqiqotchi /\nxodim", 33),
+                (42, 23, "React UI", 24),
+                (76, 23, "Auth +\nRLS API", 27),
+                (111, 23, "Postgres\n3 jadval", 28),
+                (149, 32, "Edge\nworkflow", 24),
+                (149, 10, "Realtime\nupdate", 24),
             ]
             for x, y, label, width in boxes:
                 c.setFillColor(PALE if x not in (151,) else colors.HexColor("#F4F1FB"))
@@ -77,23 +77,23 @@ class ArchitectureGraphic(Flowable):
                     c.drawCentredString((x + width / 2) * mm, (y + 7.2 - li * 3) * mm, line)
             c.setStrokeColor(PURPLE)
             c.setLineWidth(1)
-            for a, b in [((33, 29), (42, 29)), ((66, 29), (76, 29)), ((102, 29), (112, 29)), ((140, 31), (151, 37)), ((140, 28), (151, 16))]:
+            for a, b in [((33, 29), (42, 29)), ((66, 29), (76, 29)), ((103, 29), (111, 29)), ((139, 30), (149, 38)), ((139, 27), (149, 16)), ((149, 35), (139, 29))]:
                 c.line(a[0] * mm, a[1] * mm, b[0] * mm, b[1] * mm)
                 c.circle(b[0] * mm, b[1] * mm, .5 * mm, fill=1, stroke=0)
             c.setFillColor(MUTED)
             c.setFont("Segoe", 6)
-            c.drawString(0, 4 * mm, "Auditoriya filtri: tadqiqotchiga faqat o‘z hisoboti va unga yuborilgan javoblar chiqadi.")
+            c.drawString(0, 4 * mm, "RLS: researcher faqat o‘z hisobotlari va public javoblarni ko‘radi; Edge Function workflow’ni tekshiradi.")
         else:
-            steps = ["Push / PR", "npm test", "Paket", "Tasdiq", "Deploy"]
+            steps = ["Push / PR", "Vitest", "Vite build", "Tasdiq", "Vercel UI"]
             x0 = 0
-            widths = [30, 30, 32, 34, 34]
+            widths = [26, 27, 31, 31, 32]
             y = 30 * mm
             for label, width in zip(steps, widths):
-                c.setFillColor(PALE if label != "Deploy" else colors.HexColor("#E2F4ED"))
+                c.setFillColor(colors.HexColor("#E2F4ED") if label == "Vercel UI" else PALE)
                 c.setStrokeColor(LINE)
                 c.roundRect(x0 * mm, y, width * mm, 13 * mm, 2 * mm, fill=1, stroke=1)
                 c.setFillColor(INK)
-                c.setFont("Segoe-Bold", 7)
+                c.setFont("Segoe-Bold", 6.2)
                 c.drawCentredString((x0 + width / 2) * mm, y + 5 * mm, label)
                 if label != steps[-1]:
                     c.setStrokeColor(PURPLE)
@@ -109,7 +109,7 @@ class ArchitectureGraphic(Flowable):
             c.line(59 * mm, 30 * mm, 62 * mm, 19 * mm)
             c.setFillColor(MUTED)
             c.setFont("Segoe", 6)
-            c.drawString(0, 3 * mm, "Rollback: deployment history’dan avvalgi sog‘lom Pages versiyasini qayta tanlash.")
+            c.drawString(0, 3 * mm, "Rollback: oldingi Vercel deploymentni tiklash; Edge Function’ni oxirgi sog‘lom commitdan chiqarish.")
 
 
 class Wireframes(Flowable):

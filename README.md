@@ -1,58 +1,65 @@
-# dik_p24
+# P24 — Xavfsizlik xabarlarini qabul qilish portali
 
-**P24 — Dasturdagi zaifliklar haqida xabar qabul qilish portali**  
-**Talaba:** Tolqinboyev Xusan · **Guruh:** SWE_25-102A · **Kurs:** DIK1305
+**Talaba:** Tolqinboyev Xusan · **Guruh:** SWE_25-102A · **Fan:** DIK1305
 
-## Loyiha
+Northstar sinov ilovasi uchun tadqiqotchi xabar yuboradi, jamoa ko‘rib chiqadi va holatni javob bilan yangilaydi. UI Vite + React’da; foydalanuvchilar va yozuvlar Supabase Auth/Postgres’da, jamoa amallari Supabase Edge Function’da. Hisobotlar browser `localStorage`da saqlanmaydi. Auth sessiyasi tab `sessionStorage`ida qoladi.
 
-Northstar test ilovasi uchun responsible disclosure demo portali. Tadqiqotchi ta’sirlangan qism, topilma, takrorlash qadamlari va dalil havolasini yuboradi. Mas’ul hisobotni navbatdan ko‘rib, xodim biriktiradi, qo‘shimcha ma’lumot so‘raydi, holatni hal qiladi yoki sabab va keyingi amalni ko‘rsatib rad etadi.
+## Topshiriq bo‘limlari
 
-Asosiy biznes qoidasi: tadqiqotchi faqat o‘z hisobotlari va unga yuborilgan javoblarni ko‘radi; jamoaning ichki izohlari unga hech qachon ko‘rsatilmaydi. To‘liq texnik topshiriq [01-topshiriq hujjatida](docs/part-01-architecture.md).
+1. [Arxitektura, biznes qoidasi va UI/UX](docs/part-01-architecture.md)
+2. [Git/GitHub tarixi va Pull Request](docs/part-02-git-workflow.md)
+3. [CI/CD, namoyish va retrospektiva](docs/part-03-ci-demo.md)
 
-## Uch qism
+Jadval/API sxemasi va uch ekranli namoyish tartibi: [docs/demo-tuzilma.md](docs/demo-tuzilma.md). Uchta topshirish PDFi `deliverables/` ichida; [P24 PowerPoint taqdimoti](deliverables/P24_SWE_25-102A_Tolqinboyev_Taqdimot_final.pptx) ham tayyor.
 
-1. **Loyihalash** — texnik topshiriq, arxitektura qiyosi, diagramma va bosiladigan 3+ ekranli prototip: [docs/part-01-architecture.md](docs/part-01-architecture.md)
-2. **Versiyalar** — GitHub repo, mazmunli commitlar, feature branch va Pull Request oqimi: [docs/part-02-git-workflow.md](docs/part-02-git-workflow.md)
-3. **CI/CD va demo** — avtomatik qabul/rad sinovlari, release candidate, qo‘lda tasdiqlanadigan deploy, rollback va retrospektiva: [docs/part-03-ci-demo.md](docs/part-03-ci-demo.md)
+## Lokal ishga tushirish
 
-LMSga topshirish uchun PDFlar `deliverables/` ichida: 01-arxitektura/UI, 02-Git/GitHub, 03-CI/CD/demo.
-
-## Lokal demo
-
-Talab: Python 3 va Node.js 22+.
+Node.js 22+ va npm kerak.
 
 ```powershell
-npm start
+npm ci
+npm run dev
 ```
 
-So‘ng [http://localhost:4173/app/](http://localhost:4173/app/) ni brauzerda oching. Yoki `python -m http.server 4173` buyrug‘ini ishga tushiring. Birinchi ekranda namuna hisobotlar bor. “Yangi hisobot” formasini yuborib, ma’lumot so‘rash, jamoaga ichki izoh, mas’ul tayinlash va rad etish oqimlarini sinab ko‘ring. Demo ma’lumotlari shu brauzerning `localStorage`ida qoladi; `signaldesk-p24-reports-v1` kalitini o‘chirsangiz boshlang‘ich ma’lumot tiklanadi.
+Vite `http://127.0.0.1:5173/` manzilida ochiladi. Repo ildizidagi `.env` faylida Supabase project URL, publishable key va function nomi bo‘lishi kerak. `.env` gitga qo‘shilmaydi; boshlang‘ich shakli [.env.example](.env.example).
 
-## Test
+## Namoyish hisoblari
+
+Lokal `.env`da staff va tadqiqotchi demo email/parollari bor. Ular faqat namoyish uchun; `.test` email domeni xat qabul qilmaydi. Qo‘shimcha ro‘yxatdan o‘tgan foydalanuvchi researcher bo‘ladi. Staff rolini oddiy signup orqali olish mumkin emas; Supabase SQL Editor’da admin vakolati bilan profil rolini `staff`ga o‘zgartiring.
+
+“Namuna hisobotlarini yuklash” tugmasi Edge Function orqali joriy researcher hisobiga 4 ta o‘quv yozuvini qo‘shadi. `Qabul qilindi · demo` — `is_demo=true` namuna holati; u real audit yoki rasmiy tasdiq emas.
+
+## Tekshiruv
 
 ```powershell
 npm test
+npm run build
 ```
 
-Node.js built-in runner qoida qabul qilish/rad etish, status va xabar auditoriyasi maxfiyligini tekshiradi. Testlar: [tests/core.test.mjs](tests/core.test.mjs).
+Testlar qabul holati va rad etish uchun staff vakolati/sababini tekshiradi. Supabase RLS amalda xodim, egasi bo‘lgan researcher va ikkinchi researcher bilan sinovdan o‘tkazildi: ikkinchi hisob begona yozuvlarni olmadi, ichki izoh esa birinchi researcherdan berkitildi.
 
-## Papkalar
+## Deploy
+
+Vercel static frontendni `vercel.json` orqali build qiladi. Vercel Project Settings → Environment Variables’da `.env`dagi uchta `VITE_...` qiymatni Production va Preview muhitlariga kiriting. Vercel faqat Vite fayllarini beradi; bu loyihada Vercel Edge Function yo‘q. Auth, Postgres, RLS, Realtime va `report-workflow` Supabase’da ishlaydi.
+
+Supabase SQL o‘zgarishi `supabase/migrations/`da. Edge Function’ni qayta chiqarish:
+
+```powershell
+$env:SUPABASE_ACCESS_TOKEN = "<Supabase PAT>"
+supabase functions deploy report-workflow --project-ref xuwbifwgdctdauvzgtbx --use-api
+```
+
+Public demo hali Vercel hisobiga deploy qilinmagan; CLI’da Vercel login bo‘lmagani uchun Git integratsiyasi yoki Vercel CLI’dan bir marta deploy qilish kerak. `vercel.json` bunga tayyor.
+
+## Tuzilma
 
 ```text
-app/                    responsive web portal va biznes qoidalari
-docs/                   topshiriq 01, 02, 03, arxitektura diagrammasi
-deliverables/           uchta topshirish PDFi
-scripts/                PDFlarni qayta yaratish skripti
-tests/                  avtomatik biznes qoida sinovlari
-.github/workflows/      CI va qo‘lda demo deploy workflowlari
-vendor/liquid-glass.css Liquid Glass surface CSS (MIT, manba repoga tegishli)
+src/                    React sahifalari, Supabase client va qoidalar
+app/styles.css          portal UI stillari
+vendor/liquid-glass.css Liquid Glass qatlamlari
+supabase/migrations/    profiles, reports, messages, RLS va RPC
+supabase/functions/     report-workflow Edge Function
+docs/                   topshiriq 01/02/03 va demo sxemasi
+deliverables/           uchta yakuniy PDF
+scripts/                PDF yaratish va tekshirish
 ```
-
-## Muhim demo chegarasi
-
-Bu lokal o‘quv prototipi: autentifikatsiya va server yo‘qligi sababli rollar brauzer ichida namoyish qilinadi, hisobotlar localStorage’da saqlanadi. Haqiqiy zaiflik xabarlari yoki maxfiy dalilni ushbu demoga yuklamang. Ishlab chiqarishda server tomonda login, hisobot egasini tekshirish, vakolat nazorati, shifrlangan dalil saqlash va audit log kerak.
-
-## CI/CD
-
-`.github/workflows/ci.yml` `main`ga push va Pull Requestda testlarni ishga tushirib demo artefaktini tayyorlaydi. `.github/workflows/deploy-demo.yml` qo‘lda boshlanadi va `demo` environment orqali GitHub Pages deploy qilish namunasini beradi. Pages va environment tasdiqlash sozlamasini repo Settingsda yoqish kerak.
-
-Netlify/Vercel uchun [statik deploy yo‘riqnomasi](docs/deploy-static.md) bor.

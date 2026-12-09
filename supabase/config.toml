@@ -1,0 +1,4 @@
+project_id = "xuwbifwgdctdauvzgtbx"
+
+[functions.report-workflow]
+verify_jwt = true

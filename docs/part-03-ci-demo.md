@@ -2,49 +2,52 @@
 
 **Talaba:** Tolqinboyev Xusan · **Guruh:** SWE_25-102A · **Loyiha:** P24
 
-## CI ketma-ketligi
+## CI/CD modeli
 
 ```mermaid
 flowchart LR
-  A["Push yoki Pull Request"] --> B["Checkout"] --> C["Node 22"] --> D["npm test"]
-  D -->|"muvaffaqiyat"| E["Entry-point tekshiruvi"] --> F["Demo release candidate"]
-  D -->|"xato"| X["CI to‘xtaydi · deploy yo‘q"]
-  F --> G["14 kunlik artefakt"]
-  G --> H["Manual workflow dispatch"] --> I["demo environment tasdig‘i"] --> J["GitHub Pages demo"]
-  J -->|"nosozlik"| K["Avvalgi muvaffaqiyatli Pages deployini qayta tanlash"]
+  A["Push / Pull Request"] --> B["Node 22 + npm ci"] --> C["Vitest: qabul / rad"] --> D["Vite production build"]
+  C -->|"xato"| X["CI to‘xtaydi · deploy yo‘q"]
+  D --> E["14 kunlik build artefakti"]
+  E --> F["Manual Vercel release"] --> G["Production environment tasdig‘i"] --> H["Vercel static UI"]
+  H --> I["Supabase Auth / Postgres / Edge Function"]
 ```
 
-Ishga tushish hodisasi: `main`ga push, `main` uchun Pull Request yoki qo‘lda demo relizi. PR va push oqimida test xato bersa release candidate yaratilmaydi. CD workflow qo‘lda ishga tushadi, GitHub `demo` environment uchun tasdiq nuqtasi bilan sozlanishi kerak.
+GitHub Actions push/PR’da `npm ci`, `npm test`, `npm run build`ni bajaradi va `dist/`ni 14 kun saqlaydi. Test/build xato bersa release yo‘q. Qo‘lda deploy workflow Vercel Production environment tasdiqidan keyin static UI’ni chiqaradi. Supabase migration va Edge Function alohida Supabase CLI bilan chiqariladi; Vercel Edge Function ishlatilmaydi.
 
-## Avtomatik sinovlar
+## Ikkita avtomatlashtirilgan sinov
 
 ```powershell
 npm test
+npm run build
 ```
 
-- **Qabul:** to‘liq xabar “Yangi” holatda navbatga qo‘shiladi.
-- **Rad:** yetishmayotgan maydonli xabar xato bilan qaytadi va navbatga kirmaydi.
-- Qo‘shimcha: noto‘g‘ri status/auditoriya rad etiladi; ichki xabar tadqiqotchiga ko‘rinmaydi; boshqa tadqiqotchi xabarini ocholmaydi.
+- **Qabul:** `staff` `accept` amalini bajarishi mumkin va natija `accepted` bo‘ladi.
+- **Rad:** researcher `reject` qila olmaydi; xodim esa rad sababini kiritmasdan amalni bajara olmaydi.
 
-GitHub Actions `P24 CI` natijasi va `dik-p24-demo-<commit>` artefakti sinov dalili bo‘ladi. Lokal dalilni terminalda `npm test` buyrug‘i bilan takrorlash mumkin.
+Lokal natija: Vitest 2 testdan o‘tdi, Vite production build yaratdi. Live Supabase RLS tekshiruvi ham ikki researcher va staff akkaunt bilan bajarildi.
 
-## Reliz va rollback
+## Release va rollback
 
-1. Demo artefakti 14 kun saqlanadi va commit SHA bilan bog‘lanadi.
-2. `Deploy P24 demo` workflow qo‘lda ishga tushiriladi; `demo` environment tasdig‘idan keyin Pages yangilanadi.
-3. Relizda xato topilsa, Pages deployment history’dan oxirgi sog‘lom deployment qayta tanlanadi; muammo `main`da tuzatiladi, CI o‘tgach yangi reliz beriladi.
-4. Bu topshiriq GitHub Pages demo uchun. Haqiqiy xabarlar, hisoblar yoki maxfiy ma’lumotlar uchun backend, autentifikatsiya, vakolat nazorati va shifrlangan saqlash zarur.
+1. PR CI o‘tadi; `dist/` artefakti 14 kun turadi.
+2. Manual workflow production environment tasdig‘idan so‘ng Vercel deployment qiladi. Vercel deployment history’dan oldingi sog‘lom build qayta promote qilinadi.
+3. SQL migration orqaga qaytishi kerak bo‘lsa, yangi teskari migration yozib, tekshirib qo‘llanadi; mavjud ma’lumotni to‘satdan o‘chirish rollback usuli sifatida ishlatilmaydi.
+4. Edge Function nosoz bo‘lsa, oxirgi ishlagan commitdan `supabase functions deploy report-workflow --project-ref xuwbifwgdctdauvzgtbx --use-api` bilan qayta chiqariladi.
 
-## 2–3 daqiqalik demo ssenariysi
+Public Vercel URL hozircha yaratilmagan: Vercel CLI sessiyasi mavjud emas. `vercel.json` tayyor, deploy uchun repo’ni Vercel’ga ulab `.env` qiymatlarini project variables sifatida kiritish kerak.
 
-1. (20 s) Muammo va P24 portal maqsadini ayting; ochiq hisobotlar navbatini ko‘rsating.
-2. (40 s) Yangi hisobot yuboring; ID va yangi holatni ko‘rsating.
-3. (40 s) Jamoa nomidan ma’lumot so‘rang; tadqiqotchining “Mening xabarlarim” qismida javob chiqishini ko‘rsating.
-4. (30 s) Ichki izoh yozing; u tadqiqotchi uchun ko‘rinmasligini, rad etishda esa sabab va keyingi amal so‘ralishini ko‘rsating.
-5. (20 s) `npm test` yoki CI run, README va reliz jarayonini ko‘rsating.
+## 2–3 daqiqalik demo
+
+1. (20 s) P24 maqsadi va tadqiqotchi/jamoa rollarini tanishtiring.
+2. (25 s) Researcher demo hisobida kiring, “Namuna hisobotlarini yuklash”ni bosing; Supabase’dan 4 ta demo yozuv keladi.
+3. (30 s) Yangi xabar formasini to‘ldiring. Yozuv Postgres’ga saqlanib, researcher ro‘yxatida paydo bo‘ladi.
+4. (35 s) Staff hisobiga kiring, dalil so‘rang va xodimni belgilang; `needs_info` va javob researcher sahifasida ko‘rinadi.
+5. (25 s) Qabul qilishni ko‘rsating. Keyin alohida namuna hisobotni sabab va keyingi amal bilan rad eting.
+6. (20 s) Researcher ekranida faqat o‘z yozuvi va public xabarlar qolishini, ichki izoh yashirinligini ko‘rsating.
+7. (15 s) Ikki test va loyiha papka sxemasini ko‘rsating.
 
 ## Retrospektiva
 
-- **Nima yaxshi ishladi?** Status va xabar auditoriyasini alohida model qilish ichki izohni tashqi javobdan ajratdi; `tests/core.test.mjs` dagi maxfiylik sinovi buni tekshiradi.
-- **Qiyinchilik:** birinchi reliz backend va autentifikatsiyasiz, shuning uchun ma’lumot faqat shu brauzerda saqlanadi. Bu foydalanuvchilararo haqiqiy izolyatsiya emas.
-- **Keyingi versiyada:** server autentifikatsiyasi, server-side owner/role nazorati, shifrlangan dalil saqlash va audit log qo‘shib, shu qabul/rad testlarini API qatlamida ham bajarish.
+- **Nima yaxshi ishladi?** Supabase RLS egani va ichki auditoriyani UI’dan mustaqil himoya qiladi. Bu ikkinchi researcher akkauntida live tekshirildi.
+- **Qiyinchilik:** staff roli oddiy signup orqali berilmasligi kerak; demo staff profilini bir marta admin SQL Editor orqali tayyorladim.
+- **Keyingi versiyada:** haqiqiy dalillarni Storage’da private bucketga yuklash, audit tarixini boyitish, e2e browser sinovlari va Vercel public preview URL qo‘shiladi.

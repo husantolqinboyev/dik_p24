@@ -1,4 +1,4 @@
-name: P24 CI
+name: P24 Vite CI
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  test-and-package:
+  test-and-build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,19 +19,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run business-rule tests
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Test report workflow rules
         run: npm test
-      - name: Validate static app entry points
-        run: node --check app/app.js && node --check app/core.mjs
-      - name: Package demo
-        run: |
-          mkdir -p dist
-          cp -R app docs vendor README.md LICENSE package.json dist/
-          cp -R .github dist/ci-config
-          cp index.html _redirects vercel.json dist/
+      - name: Build Vite frontend
+        run: npm run build
       - name: Upload release candidate
         uses: actions/upload-artifact@v4
         with:
-          name: dik-p24-demo-${{ github.sha }}
+          name: dik-p24-vite-${{ github.sha }}
           path: dist/
           retention-days: 14
