@@ -1,22 +1,20 @@
-name: Deploy P24 demo
+name: Deploy P24 frontend to Vercel
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: p24-demo-pages
-  cancel-in-progress: true
+  group: p24-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
     environment:
-      name: demo
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: production
+      url: ${{ steps.publish.outputs.url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,14 +23,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Re-run required checks
-        run: npm test && node --check app/app.js && node --check app/core.mjs
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload static demo
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy after environment approval
-        id: deployment
-        uses: actions/deploy-pages@v4
+          cache: npm
+      - name: Install dependencies and verify
+        run: npm ci && npm test && npm run build
+      - name: Pull Vercel project settings
+        run: npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Build Vercel output
+        run: npx vercel build --prod --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Publish approved production build
+        id: publish
+        run: |
+          deployment_url=$(npx vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN")
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
