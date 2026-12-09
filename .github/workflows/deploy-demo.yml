@@ -1,0 +1,38 @@
+name: Deploy P24 demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: p24-demo-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: demo
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Re-run required checks
+        run: npm test && node --check app/app.js && node --check app/core.mjs
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static demo
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy after environment approval
+        id: deployment
+        uses: actions/deploy-pages@v4
