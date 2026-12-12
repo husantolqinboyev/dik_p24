@@ -140,4 +140,3 @@ UI’da ranglar statusga ma’no beradi, lekin rangning o‘zi yagona belgi emas
 O‘qituvchi tekshiradigan deploy manzili: [https://dik.avto-talim.uz/](https://dik.avto-talim.uz/). 2026-12-12 kuni so‘rov HTTP 200 qaytardi va sahifa `SignalDesk - P24 Security Reports` nomi bilan ochildi. Kirish uchun `.env`dagi demo researcher yoki staff akkauntidan foydalaniladi; parolni GitHub yoki PDF ichiga yozmaymiz. Namuna ma’lumotlar `demo` ekanini interfeys belgilaydi.
 
 Namoyishda birinchi researcher hisobot yuboradi; xodim `needs_info` so‘rovini yuboradi, assignee belgilaydi, keyin statusni yangilaydi. Researcherga qayta kirganda o‘z reporti va public javob qoladi. Ikkinchi researcher bilan kirish begona reportni bermasligi kerak. Staff ichki izohni ko‘radi, researcher esa ko‘rmaydi. Qabul/rad mezonlari, egani tekshirish va audience qoidalari 4 va 7-bo‘limdagi jadvallarda alohida tekshiriladi.
-
