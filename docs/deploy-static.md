@@ -11,4 +11,4 @@ $env:SUPABASE_ACCESS_TOKEN = "<Supabase PAT>"
 supabase functions deploy report-workflow --project-ref xuwbifwgdctdauvzgtbx --use-api
 ```
 
-Supabase SQL migrationlari `supabase/migrations/`da. Publishable key brauzerda ishlatiladi; secret/service-role kalitni frontend environment variable yoki repoga kiritmang. Public URL deploy muvaffaqiyatli tugagandan keyin Vercel dashboard’dan olinadi.
+Supabase SQL migrationlari `supabase/migrations/`da. Publishable key brauzerda ishlatiladi; secret/service-role kalitni frontend environment variable yoki repoga kiritmang. O‘qituvchi uchun berilgan live manzil: [https://dik.avto-talim.uz/](https://dik.avto-talim.uz/). U HTTP 200 qaytardi; domenning ushbu repo bilan Vercel/GitHub CI bog‘lanishi tasdiqlanmadi.

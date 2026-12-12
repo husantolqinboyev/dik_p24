@@ -112,34 +112,138 @@ class ArchitectureGraphic(Flowable):
             c.drawString(0, 3 * mm, "Rollback: oldingi Vercel deploymentni tiklash; Edge Function’ni oxirgi sog‘lom commitdan chiqarish.")
 
 
+class Diagram(Flowable):
+    """Compact, vector-drawn diagrams for the authored workflow sections."""
+    def __init__(self, kind: str):
+        super().__init__()
+        self.kind = kind
+        self.width = 176 * mm
+        self.height = {"data": 48, "sequence": 66, "git": 49, "release": 48, "deploy": 44, "access": 43, "demo": 36}.get(kind, 48) * mm
+
+    def draw(self):
+        c = self.canv
+        dark = INK
+        accent = PURPLE
+        green = colors.HexColor("#4C9C7B")
+        amber = colors.HexColor("#B8832E")
+        pale_green = colors.HexColor("#EAF5EF")
+        pale_red = colors.HexColor("#FAECEE")
+
+        def box(x, y, w, h, title, detail, fill=PALE, title_color=INK):
+            c.setFillColor(fill); c.setStrokeColor(LINE)
+            c.roundRect(x * mm, y * mm, w * mm, h * mm, 2 * mm, fill=1, stroke=1)
+            c.setFillColor(title_color); c.setFont("Segoe-Bold", 6.7)
+            c.drawCentredString((x + w / 2) * mm, (y + h - 5) * mm, title)
+            c.setFillColor(MUTED); c.setFont("Segoe", 5.7)
+            for i, row in enumerate(detail.split("\n")):
+                c.drawCentredString((x + w / 2) * mm, (y + h - 10 - i * 3.2) * mm, row)
+
+        def arrow(x1, y1, x2, y2, color=accent):
+            c.setStrokeColor(color); c.setFillColor(color); c.setLineWidth(.9)
+            c.line(x1 * mm, y1 * mm, x2 * mm, y2 * mm)
+            angle = __import__("math").atan2(y2 - y1, x2 - x1)
+            size = 1.4 * mm
+            c.saveState(); c.translate(x2 * mm, y2 * mm); c.rotate(angle * 180 / __import__("math").pi)
+            p = c.beginPath(); p.moveTo(0, 0); p.lineTo(-size, size * .55); p.lineTo(-size, -size * .55); p.close()
+            c.drawPath(p, fill=1, stroke=0); c.restoreState()
+
+        if self.kind == "data":
+            box(5, 21, 48, 20, "p24_profiles", "id · email · full_name\nrole: researcher | staff")
+            box(65, 21, 51, 20, "p24_reports", "reporter_id · assignee_id\nstatus · severity · is_demo", pale_green)
+            box(128, 21, 43, 20, "p24_messages", "report_id · author_id\naudience · body")
+            arrow(53, 31, 65, 31); arrow(116, 31, 128, 31)
+            c.setFont("Segoe", 5.6); c.setFillColor(MUTED)
+            c.drawCentredString(59 * mm, 26 * mm, "1 : N")
+            c.drawCentredString(122 * mm, 26 * mm, "1 : N")
+            c.drawString(5 * mm, 9 * mm, "auth.users 1:1 profile  ·  profile 1:N report (owner/assignee)  ·  report 1:N message")
+        elif self.kind == "sequence":
+            xs = [20, 64, 109, 153]
+            labels = ["Researcher", "React UI", "Postgres + RLS", "Staff / Edge"]
+            for x, label in zip(xs, labels):
+                box(x - 17, 51, 34, 11, label, "", fill=PALE)
+                c.setStrokeColor(LINE); c.setDash(2, 2); c.line(x * mm, 51 * mm, x * mm, 8 * mm); c.setDash()
+            events = [(46, 20, 64, "1  forma yuboradi", accent), (38, 64, 109, "2  INSERT + RLS", green),
+                      (30, 153, 64, "3  so‘rov / assignee", amber), (22, 64, 153, "4  staff JWT + RPC", accent),
+                      (14, 109, 20, "5  public javob / realtime", green)]
+            for y, x1, x2, label, color in events:
+                arrow(x1, y, x2, y, color)
+                c.setFillColor(dark); c.setFont("Segoe", 5.6)
+                c.drawCentredString(((x1 + x2) / 2) * mm, (y + 1.8) * mm, label)
+        elif self.kind == "git":
+            c.setStrokeColor(LINE); c.setLineWidth(1.4)
+            c.line(9 * mm, 13 * mm, 165 * mm, 13 * mm)
+            c.line(39 * mm, 13 * mm, 73 * mm, 34 * mm); c.line(73 * mm, 34 * mm, 112 * mm, 34 * mm)
+            c.line(112 * mm, 34 * mm, 145 * mm, 13 * mm)
+            labels = [(9, "main"), (39, "React"), (73, "RLS"), (112, "CI + docs"), (145, "PR #2")]
+            for x, label in labels:
+                c.setFillColor(accent if x != 145 else green); c.circle(x * mm, (34 if x in (73,112) else 13) * mm, 1.6 * mm, fill=1, stroke=0)
+                c.setFillColor(dark); c.setFont("Segoe-Bold", 5.7)
+                y = 39 if x in (73,112) else 6
+                c.drawCentredString(x * mm, y * mm, label)
+            c.setFillColor(MUTED); c.setFont("Segoe", 5.7)
+            c.drawString(8 * mm, 1 * mm, "4 mazmunli feature commit -> PR #2 review -> main merge commit a483bed")
+        elif self.kind == "release":
+            labels = [(2, "Push / PR", "source"), (37, "npm ci", "Node 22"), (72, "Vitest", "2 tests"),
+                      (107, "Vite build", "dist/"), (142, "Artifact", "14 kun")]
+            for i, (x, title, detail) in enumerate(labels):
+                box(x, 26, 30, 15, title, detail, fill=pale_green if i == 4 else PALE,
+                    title_color=green if i == 4 else dark)
+                if i < len(labels) - 1: arrow(x + 30, 33.5, x + 34, 33.5)
+            box(58, 5, 48, 12, "Failure", "keyingi step to‘xtaydi", pale_red, colors.HexColor("#9D4654"))
+            arrow(85, 26, 82, 17, colors.HexColor("#B55260"))
+        elif self.kind == "demo":
+            labels = ["Yuborish", "Triage", "Mas’ul", "Javob", "Natija"]
+            xs = [2, 37, 72, 107, 142]
+            for i, (x, label) in enumerate(zip(xs, labels)):
+                box(x, 12, 29, 14, f"0{i+1}  {label}", "", fill=pale_green if i == 4 else PALE)
+                if i < 4: arrow(x + 29, 19, x + 33, 19)
+        elif self.kind == "deploy":
+            labels = [(5, "Secrets", "Vercel IDs"), (48, "Approval", "production"),
+                      (91, "Vercel", "static UI"), (134, "Supabase", "Auth + DB + EF")]
+            for i, (x, title, detail) in enumerate(labels):
+                box(x, 22, 38, 17, title, detail, fill=pale_green if i == 2 else PALE)
+                if i < 3: arrow(x + 38, 30.5, x + 42, 30.5)
+            c.setFillColor(MUTED); c.setFont("Segoe", 5.7)
+            c.drawString(5 * mm, 10 * mm, "Workflow manual; missing credentials/configuration stops before production publish.")
+        elif self.kind == "access":
+            box(5, 23, 63, 15, "Researcher", "own reports + public replies", fill=colors.HexColor("#E8F4F0"), title_color=green)
+            box(108, 23, 63, 15, "Staff", "all reports + internal notes", fill=PALE, title_color=accent)
+            box(70, 23, 35, 15, "RLS", "owner + audience")
+            arrow(68, 30.5, 70, 30.5, green); arrow(108, 30.5, 105, 30.5, accent)
+            c.setFillColor(MUTED); c.setFont("Segoe", 5.7)
+            c.drawCentredString(88 * mm, 11 * mm, "Front-end yashirishi emas - Postgres policy so‘rovni cheklaydi")
+
+
 class Wireframes(Flowable):
     def __init__(self):
         super().__init__()
         self.width = 176 * mm
-        self.height = 55 * mm
+        self.height = 56 * mm
 
     def draw(self):
         c = self.canv
         panels = [
-            (0, "01 · Hisobotlar", ["Nav / Hisobotlar", "Qidiruv · Holat filtri", "Hisobot qatori · daraja", "Tanlangan hisobot + amallar"]),
-            (61, "02 · Xabar yuborish", ["Nav / Yangi hisobot", "Sarlavha · ta’sirlangan qism", "Muammo · takrorlash qadami", "Rozilik · Yuborish"]),
-            (122, "03 · Dastur haqida", ["Nav / Dastur haqida", "Sinov doirasi", "Ko‘rib chiqish bosqichlari", "Aloqa qoidasi"]),
+            (0, "01 · Researcher", ["O‘z hisobotlari", "Holat va public javob", "Yangi xabar tugmasi", "Begona report yashirin"]),
+            (44, "02 · Yuborish", ["Sarlavha + asset", "Muammo + daraja", "Qadamlar + dalil URL", "Rozilik + validatsiya"]),
+            (88, "03 · Staff inbox", ["Navbat + qidiruv", "Report tafsiloti", "Ijrochi + status", "Public / internal"]),
+            (132, "04 · Dastur", ["Northstar scope", "Jarayon bosqichlari", "Muloqot qoidasi", "Natija va help"]),
         ]
         for x, title, rows in panels:
             c.setFillColor(colors.white)
             c.setStrokeColor(LINE)
-            c.roundRect(x * mm, 3 * mm, 54 * mm, 49 * mm, 2 * mm, fill=1, stroke=1)
+            c.roundRect(x * mm, 3 * mm, 41 * mm, 49 * mm, 2 * mm, fill=1, stroke=1)
             c.setFillColor(PURPLE)
             c.setFont("Segoe-Bold", 7)
-            c.drawString((x + 3) * mm, 46 * mm, title)
+            c.setFont("Segoe-Bold", 6)
+            c.drawString((x + 2) * mm, 46 * mm, title)
             y = 38
             for row in rows:
                 c.setFillColor(PALE if y == 38 else colors.HexColor("#F8F7FA"))
                 c.setStrokeColor(LINE)
-                c.roundRect((x + 3) * mm, (y - 3) * mm, 48 * mm, 7 * mm, 1 * mm, fill=1, stroke=1)
+                c.roundRect((x + 2) * mm, (y - 3) * mm, 37 * mm, 7 * mm, 1 * mm, fill=1, stroke=1)
                 c.setFillColor(INK)
-                c.setFont("Segoe", 5.6)
-                c.drawString((x + 5) * mm, (y - .5) * mm, row)
+                c.setFont("Segoe", 4.8)
+                c.drawString((x + 3.5) * mm, (y - .5) * mm, row)
                 y -= 9
 
 
@@ -174,6 +278,7 @@ def parse_doc(path: Path, part: str):
     index = 0
     in_code = False
     code_lines: list[str] = []
+    diagram_number = 0
     while index < len(lines):
         line = lines[index].strip()
         if line.startswith("# "):
@@ -186,8 +291,21 @@ def parse_doc(path: Path, part: str):
             else:
                 in_code = False
                 joined = "\n".join(code_lines)
-                if "flowchart" in joined:
-                    story.append(ArchitectureGraphic(ci=part == "03"))
+                if "erDiagram" in joined:
+                    story.append(Diagram("data"))
+                    story.append(Spacer(1, 6))
+                elif "sequenceDiagram" in joined:
+                    story.append(Diagram("sequence"))
+                    story.append(Spacer(1, 6))
+                elif "gitGraph" in joined:
+                    story.append(Diagram("git"))
+                    story.append(Spacer(1, 6))
+                elif "flowchart" in joined:
+                    if part == "03":
+                        story.append(Diagram("release" if diagram_number == 0 else "deploy"))
+                    else:
+                        story.append(ArchitectureGraphic(ci=False))
+                    diagram_number += 1
                     story.append(Spacer(1, 6))
                 elif joined:
                     story.append(Preformatted(joined, styles["CodeP24"]))
@@ -203,7 +321,13 @@ def parse_doc(path: Path, part: str):
         if line.startswith("## "):
             heading = line[3:].strip()
             story.append(Paragraph(inline(heading), styles["H2P24"]))
-            if part == "01" and "Ekran sxemalari" in heading:
+            if part == "01" and "RLS va xavfsizlik" in heading:
+                story.append(Diagram("access"))
+                story.append(Spacer(1, 5))
+            if part == "03" and "3 daqiqalik namoyish" in heading:
+                story.append(Diagram("demo"))
+                story.append(Spacer(1, 5))
+            if part == "01" and ("Ekran sxemalari" in heading or "Ekranlar va UX" in heading):
                 story.append(Wireframes())
                 story.append(Spacer(1, 7))
             index += 1
