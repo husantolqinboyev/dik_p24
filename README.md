@@ -10,7 +10,18 @@ Northstar sinov ilovasi uchun tadqiqotchi xabar yuboradi, jamoa ko‘rib chiqadi
 2. [Git/GitHub tarixi va Pull Request](docs/part-02-git-workflow.md)
 3. [CI/CD, namoyish va retrospektiva](docs/part-03-ci-demo.md)
 
-Jadval/API sxemasi va uch ekranli namoyish tartibi: [docs/demo-tuzilma.md](docs/demo-tuzilma.md). Uchta topshirish PDFi `deliverables/` ichida; [P24 PowerPoint taqdimoti](deliverables/P24_SWE_25-102A_Tolqinboyev_Taqdimot_final.pptx) ham tayyor.
+Jadval/API sxemasi va ekranlar namoyish tartibi: [docs/demo-tuzilma.md](docs/demo-tuzilma.md). Uchta topshirish PDFi `deliverables/` ichida; [P24 PowerPoint taqdimoti](deliverables/P24_SWE_25-102A_Tolqinboyev_Taqdimot_final.pptx) ham tayyor.
+
+Topshirish fayllari:
+
+- [01 - Texnik topshiriq, arxitektura va UI/UX (PDF)](deliverables/P24_SWE_25-102A_Tolqinboyev_01.pdf)
+- [02 - Git/GitHub ish jarayoni (PDF)](deliverables/P24_SWE_25-102A_Tolqinboyev_02.pdf)
+- [03 - CI/CD va namoyish (PDF)](deliverables/P24_SWE_25-102A_Tolqinboyev_03.pdf)
+- [P24 taqdimoti (PowerPoint)](deliverables/P24_SWE_25-102A_Tolqinboyev_Taqdimot_final.pptx)
+
+## O‘qituvchi uchun live demo
+
+[https://dik.avto-talim.uz/](https://dik.avto-talim.uz/) - login sahifasi HTTP 200 bilan ochilishi tekshirildi. Namoyish uchun lokal `.env` ichidagi demo researcher yoki staff hisobidan foydalaning; login ma’lumotlarini ommaviy README yoki PDFga qo‘shmang.
 
 ## Lokal ishga tushirish
 
@@ -49,7 +60,7 @@ $env:SUPABASE_ACCESS_TOKEN = "<Supabase PAT>"
 supabase functions deploy report-workflow --project-ref xuwbifwgdctdauvzgtbx --use-api
 ```
 
-Public demo hali Vercel hisobiga deploy qilinmagan; CLI’da Vercel login bo‘lmagani uchun Git integratsiyasi yoki Vercel CLI’dan bir marta deploy qilish kerak. `vercel.json` bunga tayyor.
+O‘qituvchi ko‘radigan live manzil: [dik.avto-talim.uz](https://dik.avto-talim.uz/). Bu domenning hosting/CI bog‘lanishi Vercel CLI yoki GitHub Actions orqali ushbu repoga tegishli ekani mustaqil tasdiqlanmagan. Repo’dagi Vercel sozlamasi va workflow’ni deploy qiladigan Vercel project ma’lumotlari bilan ulash kerak.
 
 ## Tuzilma
 
@@ -60,6 +71,6 @@ vendor/liquid-glass.css Liquid Glass qatlamlari
 supabase/migrations/    profiles, reports, messages, RLS va RPC
 supabase/functions/     report-workflow Edge Function
 docs/                   topshiriq 01/02/03 va demo sxemasi
-deliverables/           uchta yakuniy PDF
+deliverables/           uchta yakuniy PDF va PowerPoint taqdimot
 scripts/                PDF yaratish va tekshirish
 ```
